@@ -320,13 +320,14 @@ body.locked #fan{pointer-events:none}
    - 2027 새해 소원: 파스텔 종이띠에 소원을 적어 접으면 입체 5각 종이별
      (Lucky Origami Star)이 되어 밤하늘을 유영하는 '별헤는 밤' 웹앱
    ---------------------------------------------------------------------
-   [실시간 공유 확장 어댑터]
-   지금은 정적 GitHub Pages 호스팅이라 모든 데이터는 브라우저 localStorage 에만 저장된다.
-   전 회원 실시간 공유 밤하늘로 확장할 때는 아래 SHARED_API_URL 에
-   Google Apps Script Web App URL (doGet: ?action=list → {stars:[...]} / doPost: {action:'add', star}) 을 꽂으면
-   loadShared() / sharedAdd() 가 자동으로 동작한다.
+   [실시간 공유 밤하늘 어댑터]
+   내 별은 브라우저 localStorage 에 저장되고, 동시에 아래 SHARED_API_URL
+   (Google Apps Script 웹 앱 · 시트 ASSEMBLE_2027_별헤는_밤_DB) 로도 올라가 전 회원이 한 밤하늘을 공유한다.
+   doGet: ?action=list → {ok, count, stars:[...]} / doPost: {action:'add', star}
+   loadShared() 는 시작 시 1회 + 탭이 활성일 때 20초마다 자동 갱신(새 별만 병합).
    ===================================================================== */
-const SHARED_API_URL = ""; // 예: "https://script.google.com/macros/s/AKfy.../exec"
+const SHARED_API_URL = "https://script.google.com/macros/s/AKfycbzZbLPUnjaW4RMkDkPANm1thfNk6qPuMc0pPRq0gWqqE8pWbxwZH6hfwcWg_TUN_HqS_Q/exec";
+const SHARED_POLL_MS = 20000; // 열려 있는 화면에도 새 별이 뜨도록 탭 활성 시 이 주기로 loadShared()
 const STORE_KEY = "assemble2027_stars_v1";
 const ERASE_MULT = 2.4;
 const DEG = Math.PI / 180;
@@ -463,17 +464,20 @@ function saveStore(){
   try{ localStorage.setItem(STORE_KEY, JSON.stringify({ mine: S.mine, muted: S.muted })); }catch(e){}
 }
 
-/* ---------- shared adapter (optional live sky) ---------- */
+/* ---------- shared adapter (live sky) ---------- */
+let _sharedBusy = false;
 async function loadShared(){
-  if(!SHARED_API_URL) return null;
+  if(!SHARED_API_URL || _sharedBusy) return null;
+  _sharedBusy = true;
   try{
-    const url = SHARED_API_URL + (SHARED_API_URL.includes("?") ? "&" : "?") + "action=list";
+    const url = SHARED_API_URL + (SHARED_API_URL.includes("?") ? "&" : "?") + "action=list&_=" + Date.now();
     const r = await fetch(url); if(!r.ok) throw new Error("HTTP "+r.status);
     const j = await r.json(); const arr = Array.isArray(j) ? j : (j.stars || j.sheep || []);
     const known = new Set(S.stars.map(s=>s.id));
-    arr.forEach(item=>{ if(item && item.id && item.color!=null && !known.has(item.id)) S.stars.push(runtimeOf(Object.assign({}, item, {mine:false, sample:false, shared:true}), S.stars.length)); });
+    arr.forEach(item=>{ if(item && item.id && item.color!=null && !known.has(item.id)){ known.add(item.id); S.stars.push(runtimeOf(Object.assign({}, item, {mine:false, sample:false, shared:true}), S.stars.length)); } });
     return arr;
   }catch(e){ console.warn("[shared] list failed", e); return null; }
+  finally{ _sharedBusy = false; }
 }
 async function sharedAdd(star){
   if(!SHARED_API_URL) return;
@@ -1511,7 +1515,11 @@ buildSwatches();
 applyMuteUI();
 window.addEventListener("resize", ()=>{ resize(); });
 window.addEventListener("orientationchange", ()=>{ setTimeout(resize, 120); });
-if(SHARED_API_URL) loadShared();
+if(SHARED_API_URL){
+  loadShared();
+  setInterval(()=>{ if(!document.hidden) loadShared(); }, SHARED_POLL_MS);
+  document.addEventListener("visibilitychange", ()=>{ if(!document.hidden) loadShared(); });
+}
 requestAnimationFrame(frame);
 
 /* ---------- test / debug hook ---------- */
