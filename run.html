@@ -559,6 +559,9 @@ async function flushPending() {
       l.pending = false;
       Object.assign(l, j.log, { pending: false });
       upsertServerLog(j.log);
+      // 서버에 저장된 기록은 이제 서버 목록(serverLogs)에 있으므로 대기 큐(mine)에서는 뺀다.
+      // (시트에서 visible=FALSE 등으로 숨기면 이 기기에서도 목록에서 사라진다)
+      S.mine = S.mine.filter((x) => x.id !== l.id);
       S.mode = "live";
       S.serverAt = Date.now();
     }
