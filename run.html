@@ -1087,6 +1087,12 @@ window.__RUN = {
   myLogs() { return myLogs(); },
   gradeOf, ddayInfo, summary,
   openSheet, closeSheet, submitLog, loadShared, flushPending, render,
+  setIdentity(name, branch) {
+    if (CFG.branches.includes(branch)) S.branch = branch;
+    S.name = String(name || "").replace(/\s+/g, " ").trim().slice(0, 16);
+    saveLocal(); S.lastSig = ""; S.mineSig = ""; render();
+    return { name: S.name, branch: S.branch };
+  },
   storyData, storyDataURL() { const d = storyData(); drawStoryCard(d); return $("storyCanvas").toDataURL("image/png"); }
 };
 
