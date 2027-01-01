@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>ASSEMBLE 2027 · 1월 러닝 챌린지 — CrossFit Assemble</title>
 <meta name="theme-color" content="#0B0B0D">
-<meta name="description" content="크로스핏 어셈블 2027 1월 러닝 챌린지 — 2027.01.04 ~ 01.31 · 참가비 50,000원 (SILVER 100K 이상 달성 시 전액 페이백) · 야외 러닝 · 트레드밀 기록과 실시간 랭킹.">
+<meta name="description" content="크로스핏 어셈블 2027 1월 러닝 챌린지 — 2027.01.04 ~ 01.31 · 참가비 50,000원 (50K·100K·150K 전 등급 완주 패치 + 전액 페이백) · 야외 러닝 · 트레드밀 기록과 실시간 랭킹 · SNS 조회수 1등 PUMA × HYROX 러닝화 증정.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230B0B0D'/%3E%3Cpath d='M36 8 18 36h11l-3 20 20-30H34z' fill='%23D0FF3A'/%3E%3C/svg%3E">
 <style>
 :root{
@@ -260,12 +260,12 @@ input[type=date].inp::-webkit-date-and-time-value{text-align:left}
         <div class="total"><b id="totalKm">0.0</b><span class="unit">KM</span><span class="lbl">전체 누적</span></div>
         <div class="stats">
           <div class="stat"><b id="statPeople">0</b><span>참여자</span></div>
-          <div class="stat hot"><b id="statPayback">0</b><span>100K 페이백 달성</span></div>
+          <div class="stat hot"><b id="statPayback">0</b><span>50K+ 페이백 달성</span></div>
           <div class="stat"><b id="statLogs">0</b><span>누적 기록</span></div>
         </div>
         <div class="rules">
           <span class="rule"><b>참가비 50,000원</b></span>
-          <span class="rule volt">SILVER 100K 이상 전액 페이백</span>
+          <span class="rule volt">전 등급 완주 패치 + 전액 페이백</span>
           <span class="rule">야외 러닝 · 트레드밀</span>
         </div>
       </div>
@@ -374,7 +374,7 @@ input[type=date].inp::-webkit-date-and-time-value{text-align:left}
     </div>
     <div class="ferr" id="fErr" role="alert"></div>
     <button class="btn-primary" id="btnSubmit" type="submit">기록 저장하기</button>
-    <div class="sheet-note">인증 사진·링크는 선택이에요 — 원본 스크린샷은 단톡방에 올려 주세요</div>
+    <div class="sheet-note">인증 사진·링크는 선택이에요 — 인증 스크린샷은 이곳에 바로 첨부해 주세요</div>
   </form>
 </section>
 
@@ -503,14 +503,14 @@ function safeUrl(u) { return /^https?:\/\/[^\s]+$/i.test(String(u || "")) ? Stri
 
 function gradeOf(km) {
   if (km >= CFG.gold) return { key: "gold", label: "GOLD", plate: "GOLD 150K" };
-  if (km >= CFG.silver) return { key: "silver", label: "SILVER · 페이백", plate: "SILVER 100K · 페이백" };
+  if (km >= CFG.silver) return { key: "silver", label: "SILVER", plate: "SILVER 100K" };
   if (km >= CFG.bronze) return { key: "bronze", label: "BRONZE", plate: "BRONZE 50K" };
   return null;
 }
 function nextGoal(km) {
   if (km >= CFG.gold) return "GOLD 달성 · 만렙";
   if (km >= CFG.silver) return "GOLD까지 " + fmtKm(CFG.gold - km) + "km";
-  if (km >= CFG.bronze) return "페이백까지 " + fmtKm(CFG.silver - km) + "km";
+  if (km >= CFG.bronze) return "SILVER까지 " + fmtKm(CFG.silver - km) + "km";
   return "BRONZE까지 " + fmtKm(CFG.bronze - km) + "km";
 }
 
@@ -555,7 +555,7 @@ function summary() {
   return {
     totalKm: round2(total),
     people: board.length,
-    payback: board.filter((p) => p.km >= CFG.silver).length,
+    payback: board.filter((p) => p.km >= CFG.bronze).length,
     logs: logs.length
   };
 }
@@ -1184,7 +1184,7 @@ function drawStoryCard(data) {
   const g = data.grade;
   const styles = {
     gold: { a: "#F7E5A2", b: "#C9993A", ink: "#17130A", text: "GOLD 150K" },
-    silver: { a: "#F4F6F8", b: "#A3AAB4", ink: "#0E0F12", text: "SILVER 100K · 페이백" },
+    silver: { a: "#F4F6F8", b: "#A3AAB4", ink: "#0E0F12", text: "SILVER 100K" },
     bronze: { a: "#EAC3A0", b: "#B07850", ink: "#17100A", text: "BRONZE 50K" }
   };
   if (g && styles[g.key]) {
@@ -1239,8 +1239,8 @@ function drawStoryCard(data) {
 
   // footer
   x.font = "800 36px " + FONT; x.fillStyle = "#D0FF3A";
-  fitSize(x, "참가비 50,000원 · SILVER 100K 이상 전액 페이백", 800, 36, W - 2 * M);
-  x.fillText("참가비 50,000원 · SILVER 100K 이상 전액 페이백", M, 1456);
+  fitSize(x, "참가비 50,000원 · 전 등급 완주 패치 + 전액 페이백", 800, 36, W - 2 * M);
+  x.fillText("참가비 50,000원 · 전 등급 완주 패치 + 전액 페이백", M, 1456);
   x.fillStyle = "rgba(244,243,239,.16)"; x.fillRect(M, 1498, W - 2 * M, 2);
 
   if (LOGO_IMG && LOGO_IMG.width) {
